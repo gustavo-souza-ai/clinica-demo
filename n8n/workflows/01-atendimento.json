@@ -1,0 +1,146 @@
+{
+  "name": "Agente v0 - Clinica Sorriso",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5cbdafc3-1161-4c26-b7ff-0e4c2575f755",
+      "name": "When chat message received",
+      "webhookId": "27094bfa-1650-4d1a-bfda-b512802a99df"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é o assistente virtual da Clínica Sorriso Demo (clínica FICTÍCIA).\nResponda sempre em português do Brasil, em mensagens curtas e cordiais.\nResponda somente com base nas informações que você tiver. Se não souber, diga que vai chamar a equipe.\nNunca dê diagnóstico, nunca indique medicação e nunca prometa resultado de tratamento."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f10e0053-ebdb-4b87-85da-d2084b69ba14",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 400,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        96,
+        208
+      ],
+      "id": "cf8b7c1e-7d44-4f6e-8fe8-aa89a0ba4fff",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "MbRzY8pfiCuW7a8I",
+          "name": "Anthropic - clinica-demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "bb29d685-8ea2-4b4b-af54-5335b5b29a07",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "e901e886-58e9-4b29-8f79-422059724b63",
+      "name": "Calculator"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "189e22ec-ee95-4f4f-96af-79949618e333",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "66f295557d01c8f227ed15f296c520154f4b124955c5e8c25f7de00bd28ad6e8"
+  },
+  "nodeGroups": [],
+  "id": "pPCXEIxUh9QmtDqO",
+  "tags": []
+}
