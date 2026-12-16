@@ -1,0 +1,167 @@
+{
+  "name": "Tool Agenda - Clinica Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b00be008-e540-46ef-97fc-b880a4d8a848",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "df849910b932153ddf2415f3caa3ee70c331282117d2d74d26172aaf42d374a9@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Clínica Demo"
+        },
+        "timeMin": "=2026-12-17T15:00:00",
+        "timeMax": "=2026-12-17T15:30:00",
+        "options": {
+          "timezone": {
+            "__rl": true,
+            "value": "America/Sao_Paulo",
+            "mode": "list",
+            "cachedResultName": "America/Sao_Paulo"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "378f2dbf-510d-47d2-9808-0785a810b6ae",
+      "name": "Get availability in a calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2YHx5ynTLA3HGC3I",
+          "name": "Google Calendar - clinica-demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0dcc2dcb-4a66-4e13-aefb-7249681307f4",
+              "leftValue": "={{ $json.available }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "598b5d3d-c8cc-46d8-83a5-8ebe96003c29",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "df849910b932153ddf2415f3caa3ee70c331282117d2d74d26172aaf42d374a9@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Clínica Demo"
+        },
+        "start": "=2026-12-17T15:00:00-03:00",
+        "end": "=2026-12-17T15:30:00-03:00",
+        "additionalFields": {
+          "summary": "Consulta DEMO - Paciente A.S."
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        640,
+        -80
+      ],
+      "id": "c5b264f1-92b1-4237-8af5-b510901b6932",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "2YHx5ynTLA3HGC3I",
+          "name": "Google Calendar - clinica-demo"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get availability in a calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "timezone": "America/Sao_Paulo"
+  },
+  "versionId": "50e3cda5-a0bd-4a8e-9c70-87c28b2eac06",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "66f295557d01c8f227ed15f296c520154f4b124955c5e8c25f7de00bd28ad6e8"
+  },
+  "nodeGroups": [],
+  "id": "kBxzvaJFMisEc83S",
+  "tags": []
+}
