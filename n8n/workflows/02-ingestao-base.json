@@ -1,0 +1,188 @@
+{
+  "name": "Ingestao Base - Clinica Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c265c890-ee20-4e22-8a40-086e8ad3a346",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      fonte: \"base_conhecimento_v1\",\n      tema: \"Horários\",\n      texto: \"Horários da Clínica Sorriso Demo (fictícia): Atendemos de segunda a sexta, das 9h às 18h. Não atendemos aos sábados e domingos.\"\n    }\n  },\n  {\n    json: {\n      fonte: \"base_conhecimento_v1\",\n      tema: \"Procedimentos e valores\",\n      texto: \"Procedimentos e valores (valores fictícios, só para o demo): Limpeza (profilaxia): a partir de R$ 180, dura cerca de 40 minutos. Clareamento: avaliação obrigatória antes; o valor é informado após a avaliação. Avaliação inicial: R$ 90, dura cerca de 30 minutos.\"\n    }\n  },\n  {\n    json: {\n      fonte: \"base_conhecimento_v1\",\n      tema: \"Convênios\",\n      texto: \"Convênios aceitos pela Clínica Sorriso Demo: Aceitamos os convênios Convênio Exemplo A e Convênio Exemplo B (fictícios).\"\n    }\n  },\n  {\n    json: {\n      fonte: \"base_conhecimento_v1\",\n      tema: \"Política de faltas\",\n      texto: \"Política de faltas e remarcação: Pedimos aviso com 24 horas de antecedência para remarcar.\"\n    }\n  },\n  {\n    json: {\n      fonte: \"base_conhecimento_v1\",\n      tema: \"Limites do assistente\",\n      texto: \"O que o assistente NÃO faz: Não faz diagnóstico, não indica medicação e não promete resultado de tratamento. Dúvidas clínicas são encaminhadas para a equipe.\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "825aa92a-71f7-4283-ac3d-9e50042dc6e4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        16
+      ],
+      "id": "daa90536-1aed-40a6-92ab-c2be841fbb3e",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "3EKLGYI24n4c02EK",
+          "name": "Supabase - clinica-demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        192
+      ],
+      "id": "c788bb41-55a4-4161-93fc-9fc0978e0253",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "cWcmkXxW1j21935Y",
+          "name": "OpenAI - clinica-demo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.texto }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fonte",
+                "value": "={{ $json.fonte }}"
+              },
+              {
+                "name": "tema",
+                "value": "={{ $json.tema }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        224
+      ],
+      "id": "d52368fd-4529-45ed-953a-b252744b611b",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 150,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        672,
+        432
+      ],
+      "id": "8811c22f-a83f-4f73-9749-390907175b51",
+      "name": "Recursive Character Text Splitter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5d2c2a55-9784-4e5c-a166-db02eaf9788b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "66f295557d01c8f227ed15f296c520154f4b124955c5e8c25f7de00bd28ad6e8"
+  },
+  "nodeGroups": [],
+  "id": "YgXokImTdqJeZloD",
+  "tags": []
+}
